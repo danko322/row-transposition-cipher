@@ -1,0 +1,14 @@
+[
+{
+  "directory": "F:/projects/transposition cipher/build",
+  "command": "C:\\mingw64\\bin\\g++.exe   -g -o CMakeFiles\\cipher_program.dir\\main.cpp.obj -c \"F:\\projects\\transposition cipher\\main.cpp\"",
+  "file": "F:/projects/transposition cipher/main.cpp",
+  "output": "CMakeFiles/cipher_program.dir/main.cpp.obj"
+},
+{
+  "directory": "F:/projects/transposition cipher/build",
+  "command": "C:\\mingw64\\bin\\g++.exe   -g -o CMakeFiles\\cipher_program.dir\\cipher.cpp.obj -c \"F:\\projects\\transposition cipher\\cipher.cpp\"",
+  "file": "F:/projects/transposition cipher/cipher.cpp",
+  "output": "CMakeFiles/cipher_program.dir/cipher.cpp.obj"
+}
+]
