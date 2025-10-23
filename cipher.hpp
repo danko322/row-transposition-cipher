@@ -1,6 +1,8 @@
 #include <string>
 #include <vector>
 #include <stdexcept>
+#include <iostream>
+#include <iomanip>
 
 
 
@@ -11,14 +13,19 @@ private:
 
 public:
     RowTranspositionCipher(std::vector<int>& key);
-    RowTranspositionCipher() = delete;
+    RowTranspositionCipher() = default;
     static bool isValidKey(std::vector<int>& key); 
+    static bool isValidKey(std::vector<int>& key,int text_length);
     bool isCurrentKeyValid();
-    std::wstring removeSpaces(std::wstring& text);
-    std::vector<std::vector<char>> TableCreate(std::wstring& text);
+    static std::wstring removeSpaces(std::wstring& text);
+    std::wstring removeSpaces1(std::wstring& text);
+    std::vector<std::vector<wchar_t>> TableCreate(std::wstring& text);
     std::wstring encrypt(std::wstring& text);
-    std::wstring readTableByRowOrder(std::vector<std::vector<char>>& table);
+    std::wstring readTableByRowOrder(std::vector<std::vector<wchar_t>>& table);
     std::wstring decrypt(std::wstring& cipherText);
+    void printTable(std::wstring& text);
+
+
 
     std::vector<int> getKey();
     void setKey(std::vector<int>& new_key);
