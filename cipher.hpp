@@ -14,11 +14,11 @@ public:
     RowTranspositionCipher() = delete;
     static bool isValidKey(std::vector<int>& key); 
     bool isCurrentKeyValid();
-    std::string removeSpaces(std::string& text);
-    std::vector<std::vector<char>> TableCreate(std::string& text);
-    std::string encrypt(std::string& text);
-    std::string readTableByRowOrder(std::vector<std::vector<char>>& table);
-    std::string decrypt(std::string& cipherText);
+    std::wstring removeSpaces(std::wstring& text);
+    std::vector<std::vector<char>> TableCreate(std::wstring& text);
+    std::wstring encrypt(std::wstring& text);
+    std::wstring readTableByRowOrder(std::vector<std::vector<char>>& table);
+    std::wstring decrypt(std::wstring& cipherText);
 
     std::vector<int> getKey();
     void setKey(std::vector<int>& new_key);

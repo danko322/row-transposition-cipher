@@ -44,11 +44,11 @@ RowTranspositionCipher::RowTranspositionCipher(std::vector<int>& key) {
     this->key = key;
 }
 
-std::string RowTranspositionCipher::removeSpaces(std::string& text) {
+std::wstring RowTranspositionCipher::removeSpaces(std::wstring& text) {
     if (text.empty()) {
         throw EmptyTextException("Текст не может быть пустым");
     }
-    std::string result;
+    std::wstring result;
     for (char c : text) {
         if (c != ' ') {
             result += c;
@@ -62,8 +62,8 @@ int round_digit(double digit){
     else return int(digit);
 }
 
-std::vector<std::vector<char>> RowTranspositionCipher::TableCreate(std::string& text){
-    std::string prepared_text = removeSpaces(text);
+std::vector<std::vector<char>> RowTranspositionCipher::TableCreate(std::wstring& text){
+    std::wstring prepared_text = removeSpaces(text);
     int text_length = prepared_text.length();
     int key_size = key.size(); // key size = row count
 
@@ -79,8 +79,8 @@ std::vector<std::vector<char>> RowTranspositionCipher::TableCreate(std::string& 
     return table;
 }
 
-    std::string RowTranspositionCipher::readTableByRowOrder(std::vector<std::vector<char>>& table) {
-    std::string result;
+    std::wstring RowTranspositionCipher::readTableByRowOrder(std::vector<std::vector<char>>& table) {
+    std::wstring result;
     int key_size = key.size();
     int cols = table.empty() ? 0 : table[0].size();
     
@@ -98,7 +98,7 @@ std::vector<std::vector<char>> RowTranspositionCipher::TableCreate(std::string& 
     return result;
 }
 
-std::string RowTranspositionCipher::encrypt(std::string& text) {
+std::wstring RowTranspositionCipher::encrypt(std::wstring& text) {
     if (text.empty()) {
         throw EmptyTextException("Текст для шифрования не может быть пустым");
     }

@@ -4,17 +4,17 @@
 #include "windows.h"
 using namespace std;
 
-// Функция для ввода ключа с клавиатуры
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РІРІРѕРґР° РєР»СЋС‡Р° СЃ РєР»Р°РІРёР°С‚СѓСЂС‹
 vector<int> inputKey() {
     vector<int> key;
     string input;
     
-    cout << "Введите ключ (числа через пробел, например: 2 1 3): ";
+    wcout << L"Р’РІРµРґРёС‚Рµ РєР»СЋС‡ (С‡РёСЃР»Р° С‡РµСЂРµР· РїСЂРѕР±РµР», РЅР°РїСЂРёРјРµСЂ: 2 1 3): ";
     
-    // Считываем всю строку
+    // РЎС‡РёС‚С‹РІР°РµРј РІСЃСЋ СЃС‚СЂРѕРєСѓ
     getline(cin, input);
     
-    // Разбиваем строку на числа
+    // Р Р°Р·Р±РёРІР°РµРј СЃС‚СЂРѕРєСѓ РЅР° С‡РёСЃР»Р°
     stringstream ss(input);
     int number;
     
@@ -25,15 +25,15 @@ vector<int> inputKey() {
     return key;
 }
 
-// Функция для ввода текста
-string inputText(const string& prompt) {
-    string text;
-    cout << prompt;
-    getline(cin, text);
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РІРІРѕРґР° С‚РµРєСЃС‚Р°
+wstring inputText(const wstring& prompt) {
+    wstring text;
+    wcout << prompt;
+    getline(wcin, text);
     return text;
 }
 
-// Функция для вывода ключа
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РІС‹РІРѕРґР° РєР»СЋС‡Р°
 void printKey(const vector<int>& key) {
     cout << "[";
     for (size_t i = 0; i < key.size(); ++i) {
@@ -46,94 +46,95 @@ void printKey(const vector<int>& key) {
 int main() {
     SetConsoleOutputCP(1251);
     SetConsoleCP(1251);
+    setlocale(LC_ALL, "Russian");
 
     try {
-        cout << "Шифр строчной перестановки" << endl << endl;
+        wcout << L"РЁРёС„СЂ СЃС‚СЂРѕС‡РЅРѕР№ РїРµСЂРµСЃС‚Р°РЅРѕРІРєРё" << endl << endl;
         
-        // Ввод ключа
+        // Р’РІРѕРґ РєР»СЋС‡Р°
         vector<int> key = inputKey();
         
-        // Проверка ключа
+        // РџСЂРѕРІРµСЂРєР° РєР»СЋС‡Р°
         if (!RowTranspositionCipher::isValidKey(key)) {
-            cerr << "Ошибка: Неверный ключ! Ключ должен быть перестановкой чисел от 1 до N без повторений." << endl;
+            wcerr << L"РћС€РёР±РєР°: РќРµРІРµСЂРЅС‹Р№ РєР»СЋС‡! РљР»СЋС‡ РґРѕР»Р¶РµРЅ Р±С‹С‚СЊ РїРµСЂРµСЃС‚Р°РЅРѕРІРєРѕР№ С‡РёСЃРµР» РѕС‚ 1 РґРѕ N Р±РµР· РїРѕРІС‚РѕСЂРµРЅРёР№." << endl;
             return 1;
         }
         
-        // Создание шифратора
+        // РЎРѕР·РґР°РЅРёРµ С€РёС„СЂР°С‚РѕСЂР°
         RowTranspositionCipher cipher(key);
         
-        cout << "Ключ установлен: ";
+        wcout << L"РљР»СЋС‡ СѓСЃС‚Р°РЅРѕРІР»РµРЅ: ";
         printKey(key);
         cout << endl << endl;
         
-        // Главное меню
+        // Р“Р»Р°РІРЅРѕРµ РјРµРЅСЋ
         while (true) {
-            cout << "Выберите действие:" << endl;
-            cout << "1. Зашифровать текст" << endl;
-            cout << "2. Расшифровать текст" << endl;
-            cout << "3. Сменить ключ" << endl;
-            cout << "4. Показать текущий ключ" << endl;
-            cout << "5. Выход" << endl;
-            cout << "Ваш выбор: ";
+            wcout << L"Р’С‹Р±РµСЂРёС‚Рµ РґРµР№СЃС‚РІРёРµ:" << endl;
+            wcout << L"1. Р—Р°С€РёС„СЂРѕРІР°С‚СЊ С‚РµРєСЃС‚" << endl;
+            wcout << L"2. Р Р°СЃС€РёС„СЂРѕРІР°С‚СЊ С‚РµРєСЃС‚" << endl;
+            wcout << L"3. РЎРјРµРЅРёС‚СЊ РєР»СЋС‡" << endl;
+            wcout << L"4. РџРѕРєР°Р·Р°С‚СЊ С‚РµРєСѓС‰РёР№ РєР»СЋС‡" << endl;
+            wcout << L"5. Р’С‹С…РѕРґ" << endl;
+            wcout << L"Р’Р°С€ РІС‹Р±РѕСЂ: ";
             
             string choice;
             getline(cin, choice);
             
             if (choice == "1") {
-                // Шифрование
-                string plain_text = inputText("Введите текст для шифрования: ");
+                // РЁРёС„СЂРѕРІР°РЅРёРµ
+                wstring plain_text = inputText(L"Р’РІРµРґРёС‚Рµ С‚РµРєСЃС‚ РґР»СЏ С€РёС„СЂРѕРІР°РЅРёСЏ: ");
                 
                 try {
-                    string encrypted = cipher.encrypt(plain_text);
-                    cout << "Зашифрованный текст: " << encrypted << endl;
+                   wstring encrypted = cipher.encrypt(plain_text);
+                    wcout << L"Р—Р°С€РёС„СЂРѕРІР°РЅРЅС‹Р№ С‚РµРєСЃС‚: " << encrypted << endl;
                 } catch (const exception& e) {
-                    cerr << "Ошибка при шифровании: " << e.what() << endl;
+                    wcerr << L"РћС€РёР±РєР° РїСЂРё С€РёС„СЂРѕРІР°РЅРёРё: " << e.what() << endl;
                 }
                 
             } else if (choice == "2") {
-                // Дешифрование
-                string cipher_text = inputText("Введите текст для дешифрования: ");
+                // Р”РµС€РёС„СЂРѕРІР°РЅРёРµ
+                wstring cipher_text = inputText(L"Р’РІРµРґРёС‚Рµ С‚РµРєСЃС‚ РґР»СЏ РґРµС€РёС„СЂРѕРІР°РЅРёСЏ: ");
                 
                 try {
-                    //string decrypted = cipher.decrypt(cipher_text);
-                    //cout << "Расшифрованный текст: " << decrypted << endl;
+                    //wstring decrypted = cipher.decrypt(cipher_text);
+                    //cout << "Р Р°СЃС€РёС„СЂРѕРІР°РЅРЅС‹Р№ С‚РµРєСЃС‚: " << decrypted << endl;
                 } catch (const exception& e) {
-                    cerr << "Ошибка при дешифровании: " << e.what() << endl;
+                    wcerr << L"РћС€РёР±РєР° РїСЂРё РґРµС€РёС„СЂРѕРІР°РЅРёРё: " << e.what() << endl;
                 }
                 
             } else if (choice == "3") {
-                // Смена ключа
+                // РЎРјРµРЅР° РєР»СЋС‡Р°
                 vector<int> new_key = inputKey();
                 
                 if (!RowTranspositionCipher::isValidKey(new_key)) {
-                    cerr << "Ошибка: Неверный ключ!" << endl;
+                    wcerr << L"РћС€РёР±РєР°: РќРµРІРµСЂРЅС‹Р№ РєР»СЋС‡!" << endl;
                 } else {
                     cipher.setKey(new_key);
-                    cout << "Ключ изменен на: ";
+                    wcout << L"РљР»СЋС‡ РёР·РјРµРЅРµРЅ РЅР°: ";
                     printKey(new_key);
                     cout << endl;
                 }
                 
             } else if (choice == "4") {
-                // Показать ключ
-                cout << "Текущий ключ: ";
+                // РџРѕРєР°Р·Р°С‚СЊ РєР»СЋС‡
+                wcout << L"РўРµРєСѓС‰РёР№ РєР»СЋС‡: ";
                 printKey(cipher.getKey());
                 cout << endl;
                 
             } else if (choice == "5") {
-                // Выход
-                cout << "Выход из программы." << endl;
+                // Р’С‹С…РѕРґ
+                wcout << L"Р’С‹С…РѕРґ РёР· РїСЂРѕРіСЂР°РјРјС‹." << endl;
                 break;
                 
             } else {
-                cout << "Неверный выбор! Попробуйте снова." << endl;
+                wcout << L"РќРµРІРµСЂРЅС‹Р№ РІС‹Р±РѕСЂ! РџРѕРїСЂРѕР±СѓР№С‚Рµ СЃРЅРѕРІР°." << endl;
             }
             
             cout << endl << "----------------------------------------" << endl << endl;
         }
         
     } catch (const exception& e) {
-        cerr << "Критическая ошибка: " << e.what() << endl;
+        wcerr << L"РљСЂРёС‚РёС‡РµСЃРєР°СЏ РѕС€РёР±РєР°: " << e.what() << endl;
         return 1;
     }
     
