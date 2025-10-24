@@ -88,17 +88,12 @@ std::wstring RowTranspositionCipher::removeSpaces1(std::wstring& text){
     return(this->removeSpaces(text));
 }
 
-int round_digit(double digit){
-    if (digit > int(digit)) return int(digit)+1;
-    else return int(digit);
-}
-
 std::vector<std::vector<wchar_t>> RowTranspositionCipher::TableCreate(std::wstring& text){
     std::wstring prepared_text = removeSpaces(text);
     int text_length = prepared_text.length();
     int key_size = key.size(); // key size = количество строк
 
-    int cols = round_digit((float)(text_length / key_size)); // Количество столбцов
+    int cols = (text_length / key_size); // Количество столбцов
     std::vector<std::vector<wchar_t>> table(key_size, std::vector<wchar_t>(cols,' '));
 
     for (int i = 0; i < text_length; i++) {
@@ -110,130 +105,105 @@ std::vector<std::vector<wchar_t>> RowTranspositionCipher::TableCreate(std::wstri
     return table;
 }
 
-    std::wstring RowTranspositionCipher::readTableByRowOrder(std::vector<std::vector<wchar_t>>& table) {
-    std::wstring result;
-    int key_size = key.size();
-    int cols = table.empty() ? 0 : table[0].size();
+std::wstring RowTranspositionCipher::encrypt(std::wstring& plain_text) {
+    int row_count = key.size();
+    int len = plain_text.length();
+    int col_count = len / row_count;
     
-    // Читаем строки в порядке ключа перестановки
-    for (int key_index = 0; key_index < key_size; key_index++) {
-        int row = key[key_index] - 1;
-
-        for (int col = 0; col < cols; col++) {
-            if (table[row][col] != ' ') {
-                result += table[row][col];
-            }
-         }
+    auto table = TableCreate(plain_text);
+    
+    std::wcout << L"=== ПРОЦЕСС ШИФРОВАНИЯ ===" << std::endl;
+    std::wcout << L"Исходная таблица:" << std::endl;
+    printMatrix(table);
+    
+    std::vector<std::vector<wchar_t>> temp_table = table; 
+    
+    for (int original_row = 0; original_row < row_count; original_row++) {
+        int new_row_position = key[original_row] - 1; 
+        
+        table[new_row_position] = temp_table[original_row];
+        
+        std::wcout << L"Перемещаем строку " << (original_row + 1) 
+                   << L" в позицию " << (new_row_position + 1) << std::endl;
+        printMatrix(table);
     }
+    
+    std::wstring result;
+    for (size_t row = 0; row < row_count; row++) {
+        for (size_t col = 0; col < col_count; col++) {
+            result += table[row][col];
+        }
+    }
+    
+    std::wcout << L"Итоговый шифротекст: " << result << std::endl;
+    std::wcout << L"=========================" << std::endl;
     
     return result;
-}
-
-std::wstring RowTranspositionCipher::encrypt(std::wstring& text) {
-    if (text.empty()) {
-        throw EmptyTextException("Текст для шифрования не может быть пустым");
-    }
-    
-    std::vector<std::vector<wchar_t>> table = TableCreate(text);
-    return readTableByRowOrder(table);
 }
 
 std::wstring RowTranspositionCipher::decrypt(std::wstring& cipher_text) {
-    if (cipher_text.empty()) {
-        throw EmptyTextException("Текст для дешифрования не может быть пустым");
-    }
+    int row_count = key.size();
+    int col_count = cipher_text.length() / row_count;
     
-    size_t key_size = key.size();
-    int text_length = cipher_text.length();
+    auto table = TableCreate(cipher_text);
     
-    // Вычисляем количество столбцов в исходной таблице
-    int cols = (text_length + static_cast<int>(key_size) - 1) / static_cast<int>(key_size);
+    std::wcout << L"=== ПРОЦЕСС ДЕШИФРОВАНИЯ ===" << std::endl;
+    std::wcout << L"Зашифрованная таблица:" << std::endl;
+    printMatrix(table);
     
-    // Определяем длину каждой строки в зашифрованном тексте
-    std::vector<int> row_lengths(key_size, cols);
-    int total_cells = static_cast<int>(key_size) * cols;
-    if (total_cells > text_length) {
-        row_lengths[key_size - 1] = cols - (total_cells - text_length);
-    }
+    std::vector<std::vector<wchar_t>> temp_table = table;
     
-    // Распределяем зашифрованный текст по строкам в порядке ключа
-    std::vector<std::wstring> encrypted_rows(key_size);
-    int current_pos = 0;
-    
-    for (size_t key_index = 0; key_index < key_size; ++key_index) {
-        int row_idx = key[key_index] - 1;
-        int length = row_lengths[row_idx];
+    for (int current_row = 0; current_row < row_count; current_row++) {
         
-        if (current_pos + length <= text_length) {
-            encrypted_rows[row_idx] = cipher_text.substr(current_pos, length);
-            current_pos += length;
+        int original_row = -1;
+        for (int i = 0; i < row_count; i++) {
+            if (key[i] - 1 == (current_row)) {
+                original_row = i;
+                break;
+            }
+        }
+        
+        if (original_row != -1) {
+            table[original_row] = temp_table[current_row];
+            
+            std::wcout << L"Возвращаем строку из позиции " << (current_row + 1) 
+                       << L" в исходную позицию " << (original_row + 1) << std::endl;
+            printMatrix(table);
         }
     }
     
-    // Восстанавливаем исходную таблицу
     std::wstring result;
-    for (size_t row = 0; row < key_size; ++row) {
-        result += encrypted_rows[row];
+    for (int row = 0; row < row_count; row++) {
+        for (int col = 0; col < col_count; col++) {
+            result += table[row][col];
+        }
     }
+    
+    std::wcout << L"Исходный текст: " << result << std::endl;
+    std::wcout << L"==========================" << std::endl;
     
     return result;
 }
 
-void RowTranspositionCipher::printTable(std::wstring& text) {
-    auto table = TableCreate(text);
+
+void RowTranspositionCipher::printMatrix(std::vector<std::vector<wchar_t>>& matrix) {
+    if (matrix.empty()) return;
     
-    std::wcout << L"\n=== ПРОМЕЖУТОЧНАЯ ТАБЛИЦА ===" << std::endl;
-    std::wcout << L"Текст: " << text << std::endl;
-    std::wcout << L"Ключ: ";
-    for (int k : key) std::wcout << k << L" ";
-    std::wcout << std::endl;
-    std::wcout << L"Размер: " << table.size() << L"x" << (table.empty() ? 0 : table[0].size()) << std::endl;
-    
-    // Вывод таблицы с рамкой
-    std::wcout << L"\n   ";
-    for (size_t col = 0; col < (table.empty() ? 0 : table[0].size()); ++col) {
-        std::wcout << L"---";
-    }
-    std::wcout << L"-" << std::endl;
-    
-    for (size_t row = 0; row < table.size(); ++row) {
-        std::wcout << L" " << (row + 1) << L" |";
-        for (size_t col = 0; col < table[row].size(); ++col) {
-            wchar_t c = table[row][col];
-            std::wcout << L" " << (c == L' ' ? L'.' : c) << L" ";
-        }
-        std::wcout << L"|" << std::endl;
-    }
+    int rows = matrix.size();
+    int cols = matrix[0].size();
     
     std::wcout << L"   ";
-    for (size_t col = 0; col < (table.empty() ? 0 : table[0].size()); ++col) {
-        std::wcout << L"---";
-    }
-    std::wcout << L"-" << std::endl;
-    
-    // Номера столбцов
-    std::wcout << L"    ";
-    for (size_t col = 0; col < (table.empty() ? 0 : table[0].size()); ++col) {
-        std::wcout << (col + 1) << L"  ";
+    for (int col = 0; col < cols; col++) {
+        std::wcout << L"[" << (col + 1) << L"] ";
     }
     std::wcout << std::endl;
     
-    // Демонстрация процесса шифрования
-    std::wcout << L"\nПроцесс шифрования:" << std::endl;
-    std::wstring cipher_demo;
-    for (int k : key) {
-        size_t row = static_cast<size_t>(k - 1);
-        if (row < table.size()) {
-            std::wstring row_content;
-            for (wchar_t c : table[row]) {
-                if (c != L' ') {
-                    row_content += c;
-                }
-            }
-            cipher_demo += row_content;
-            std::wcout << L"Строка " << k << L": \"" << row_content << L"\" -> \"" << cipher_demo << L"\"" << std::endl;
+    for (int row = 0; row < rows; row++) {
+        std::wcout << L"[" << (row + 1) << L"] ";
+        for (int col = 0; col < cols; col++) {
+            std::wcout << L" " << matrix[row][col] << L"  ";
         }
+        std::wcout << std::endl;
     }
-    
-    std::wcout << L"==============================" << std::endl;
+    std::wcout << std::endl;
 }

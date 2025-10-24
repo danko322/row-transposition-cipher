@@ -23,7 +23,8 @@ public:
     std::wstring encrypt(std::wstring& text);
     std::wstring readTableByRowOrder(std::vector<std::vector<wchar_t>>& table);
     std::wstring decrypt(std::wstring& cipherText);
-    void printTable(std::wstring& text);
+    void printMatrix(std::vector<std::vector<wchar_t>>& matrix);
+
 
 
 

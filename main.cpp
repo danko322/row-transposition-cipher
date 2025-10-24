@@ -96,7 +96,6 @@ int main() {
                 try {
                     wstring encrypted = cipher.encrypt(plain_text);
                     wcout << L"Зашифрованный текст: " << encrypted << endl;
-                    cipher.printTable(plain_text);
                 } catch (const exception& e) {
                     wcerr << L"Ошибка при шифровании: " << e.what() << endl;
                 }
